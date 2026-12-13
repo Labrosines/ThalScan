@@ -1,0 +1,1 @@
+select * from thalscan_db_v2.scan_results;
