@@ -1,3 +1,1 @@
-# ThalScan
-- update: connected to github
-- 15/12(aashir): deleted irrelevant files
+# ThalScan - Shareef sa project sways Sir Hasnain!?
