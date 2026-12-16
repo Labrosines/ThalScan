@@ -1,16 +1,3 @@
--- ============================================================
--- THALSCAN DATABASE SETUP (FULL SCRIPT)
--- Database: thalscan_db_v2
---
--- This script creates the tables/view and inserts the four
--- demonstration samples. It does NOT DROP existing tables.
---
--- IMPORTANT:
--- The blood groups below are FICTIONAL DEMO VALUES for testing
--- the application only. Do not use them as real patient records.
--- Replace them with verified blood groups before any real use.
--- ============================================================
-
 CREATE DATABASE IF NOT EXISTS thalscan_db_v2
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
