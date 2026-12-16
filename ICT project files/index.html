@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThalScan | HBB thalassemia mutation screening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sage:#15803D; --alabaster:#F8FAFC; --cerulean:#0284C7; --navy:#0F172A;
+  --alert:#BE123C;
+  --ink:#0F172A; --muted:#475569; --line:#E2E8F0; --card:#FFFFFF;
+  --sage-tint:#E7F3EB; --blue-tint:#E3F1FA; --alert-tint:#FCE8ED;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'DM Sans','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:var(--sans);background:var(--alabaster);color:var(--ink);line-height:1.6;font-size:17px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--cerulean);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.12;letter-spacing:-.01em}
+h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:16px}
+h3{font-size:22px;margin-bottom:8px}
+p.lead{font-size:19px;color:var(--muted);max-width:62ch}
+section{padding:96px 0}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(15,23,42,.96);backdrop-filter:blur(8px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--alabaster);font-family:var(--serif);font-weight:700;font-size:22px}
+.brand svg{width:26px;height:26px}
+nav ul{display:flex;gap:28px;list-style:none;align-items:center}
+nav ul a{color:#CBD5E1;text-decoration:none;font-size:15px;font-weight:500;padding:6px 0;border-bottom:2px solid transparent;transition:.15s}
+nav ul a:hover{color:#fff;border-color:var(--cerulean)}
+nav ul a.cta{background:var(--sage);color:#fff;padding:9px 18px;border-radius:8px;border:0}
+nav ul a.cta:hover{background:#166F37}
+
+/* HERO */
+.hero{background:var(--navy);color:var(--alabaster);padding:84px 0 72px}
+.hero h1{font-size:clamp(38px,5.2vw,64px);max-width:16ch;margin-bottom:22px}
+.hero p.lead{color:#CBD5E1;margin-bottom:34px}
+.btn{display:inline-block;font:700 16px var(--sans);padding:14px 26px;border-radius:10px;border:2px solid transparent;cursor:pointer;text-decoration:none;transition:transform .12s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--sage);color:#fff}
+.btn-primary:hover{background:#166F37}
+.btn-ghost{border-color:#475569;color:var(--alabaster);background:transparent}
+.btn-ghost:hover{border-color:var(--cerulean);color:#fff}
+.btn-blue{background:var(--cerulean);color:#fff}
+.btn-blue:hover{background:#0369A1}
+.btn-line{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-line:hover{border-color:var(--cerulean)}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+
+/* STRAND */
+.strand-card{margin-top:56px;background:#0B1220;border:1px solid #1E293B;border-radius:16px;padding:26px 26px 22px}
+.strand-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.strand-head p{color:#94A3B8;font-size:14px}
+.toggle{display:inline-flex;background:#1E293B;border-radius:10px;padding:4px}
+.toggle button{font:500 14px var(--sans);color:#CBD5E1;background:none;border:0;padding:8px 16px;border-radius:7px;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--cerulean);color:#fff}
+.strand{display:grid;grid-template-columns:repeat(29,1fr);gap:3px;font-family:var(--mono);font-size:15px}
+.strand span{aspect-ratio:1/1.05;display:grid;place-items:center;border-radius:5px;background:#162033;color:#94A3B8;transition:background .25s,color .25s}
+.strand.build span{opacity:0;animation:pop .35s forwards;animation-delay:calc(var(--i)*7ms)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.strand span.hot{background:var(--sage);color:#fff;font-weight:700;box-shadow:0 0 0 2px #0B1220,0 0 0 4px var(--sage)}
+.strand span.hot.mut{background:var(--alert);box-shadow:0 0 0 2px #0B1220,0 0 0 4px var(--alert)}
+.strand span.diff{background:#0C4A6E;color:#BAE6FD}
+.strand-caption{margin-top:16px;color:#CBD5E1;font-size:15px;min-height:26px}
+.strand-caption b{color:#fff}
+
+/* STATS */
+.stats{padding:0;background:var(--alabaster)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0;transform:translateY(-1px)}
+.stat{padding:44px 26px 38px 0;border-right:1px solid var(--line);padding-left:26px}
+.stat:first-child{padding-left:0}
+.stat:last-child{border-right:0}
+.stat .num{font-family:var(--serif);font-size:clamp(38px,4.4vw,56px);font-weight:700;color:var(--sage);line-height:1}
+.stat:nth-child(2) .num{color:var(--cerulean)}
+.stat:nth-child(3) .num{color:var(--navy)}
+.stat:nth-child(4) .num{color:var(--sage)}
+.stat p{margin-top:10px;color:var(--muted);font-size:15px}
+.footnote{font-size:13px;color:#64748B;padding-bottom:12px}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;margin-top:40px;align-items:start}
+.about-grid p{color:var(--muted);margin-bottom:16px}
+.punnett{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px}
+.punnett h3{font-size:19px}
+.punnett .sub{font-size:14px;color:var(--muted);margin-bottom:18px}
+.pgrid{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;text-align:center;font-size:14px}
+.pgrid div{padding:14px 8px;border-radius:10px;background:var(--alabaster);border:1px solid var(--line)}
+.pgrid .h{background:none;border:0;color:var(--muted);font-weight:700;display:grid;place-items:center}
+.pgrid .carrier{background:var(--blue-tint);border-color:#BAE0F5}
+.pgrid .normal{background:var(--sage-tint);border-color:#BFE0C9}
+.pgrid .affected{background:var(--alert-tint);border-color:#F6C2CF}
+.pgrid strong{display:block;font-size:15px}
+.types{margin-top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.type{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--cerulean);border-radius:14px;padding:26px}
+.type:nth-child(2){border-top-color:var(--sage)}
+.type:nth-child(3){border-top-color:var(--navy)}
+.type p{color:var(--muted);font-size:15.5px}
+
+/* HOW */
+.how{background:var(--navy);color:var(--alabaster)}
+.how p.lead{color:#CBD5E1}
+.steps{margin-top:48px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s;position:relative}
+.step{padding:0 26px 0 0;position:relative}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--cerulean);font:700 18px var(--serif);margin-bottom:18px;position:relative;z-index:1}
+.step::after{content:"";position:absolute;top:21px;left:42px;right:0;height:2px;background:#1E293B}
+.step:last-child::after{display:none}
+.step h3{font-size:20px}
+.step p{color:#94A3B8;font-size:15px}
+.step code{font-family:var(--mono);font-size:13.5px;background:#1E293B;padding:1px 6px;border-radius:4px;color:#BAE6FD}
+
+/* SCAN */
+.scan-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;margin-top:40px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:1fr 150px;gap:14px;margin-bottom:20px}
+select,textarea{width:100%;font:16px var(--sans);color:var(--ink);background:var(--alabaster);border:1.5px solid #CBD5E1;border-radius:10px;padding:12px 14px}
+select:hover,textarea:hover{border-color:var(--cerulean)}
+select:focus,textarea:focus{outline:none;border-color:var(--cerulean);box-shadow:0 0 0 3px rgba(2,132,199,.2)}
+textarea{font-family:var(--mono);font-size:14px;line-height:1.55;min-height:190px;resize:vertical;letter-spacing:.02em}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 22px;align-items:center}
+.chip{font:500 14px var(--sans);background:var(--blue-tint);color:#075985;border:0;padding:7px 14px;border-radius:999px;cursor:pointer}
+.chip:hover{background:#CDE7F7}
+.chip.plain{background:#EEF2F6;color:var(--muted)}
+.submit-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn-load{background:var(--blue-tint);color:#075985;border-color:#BAE0F5;padding:12px 18px;font-size:15px}
+.btn-load:hover{background:#CDE7F7}
+.live h3{font-size:19px;margin-bottom:16px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.check:last-of-type{border-bottom:0}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;background:#E2E8F0;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;margin-top:2px}
+.check.ok .dot{background:var(--sage)}
+.check.bad .dot{background:var(--alert)}
+.check small{display:block;color:var(--muted);font-size:13.5px}
+.note{margin-top:18px;font-size:14px;color:var(--muted);background:var(--alabaster);border-radius:10px;padding:14px}
+
+/* RESULT */
+.results{background:#EEF3F8}
+.verdict{border-radius:18px;padding:36px 38px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;color:#fff}
+.verdict.ok{background:var(--sage)}
+.verdict.mut{background:var(--alert)}
+.verdict .badge{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.verdict .badge svg{width:42px;height:42px}
+.verdict h2{margin:0 0 6px;font-size:clamp(28px,3.4vw,40px)}
+.verdict p{opacity:.95;max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.fact span{display:block;font-size:13.5px;color:var(--muted)}
+.fact b{display:block;font:700 22px var(--serif);margin-top:4px;word-break:break-word}
+.fact b.mono{font-family:var(--mono);font-size:26px}
+.compare{background:var(--navy);color:var(--alabaster);border-radius:16px;padding:26px}
+.compare h3{font-size:20px}
+.compare .sub{color:#94A3B8;font-size:14.5px;margin-bottom:16px}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;color:#CBD5E1}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.next{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.next .panel p,.next .panel li{color:var(--muted);font-size:15.5px}
+.next ul{padding-left:20px}
+.next li{margin-bottom:6px}
+.result-actions{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.error-box{background:var(--alert-tint);border:1.5px solid #F2A9BB;border-radius:16px;padding:30px 34px}
+.error-box h2{font-size:28px;color:var(--alert)}
+.error-box p{color:#7F1D3A}
+
+/* LOGS */
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:32px}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:760px}
+th{text-align:left;padding:14px 18px;background:#F1F5F9;font-weight:700;font-size:14px;color:var(--muted)}
+td{padding:14px 18px;border-top:1px solid var(--line)}
+td.mono{font-family:var(--mono);font-size:14px}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13.5px;font-weight:700}
+.pill.ok{background:var(--sage-tint);color:#14622F}
+.pill.mut{background:var(--alert-tint);color:var(--alert)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+
+footer{background:var(--navy);color:#94A3B8;padding:44px 0;font-size:14.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:36px;flex-wrap:wrap}
+footer p{max-width:62ch}
+footer b{color:var(--alabaster)}
+
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.88);display:none;place-items:center;z-index:100;color:#fff;text-align:center}
+.overlay.on{display:grid}
+.spinner{width:54px;height:54px;border:5px solid #334155;border-top-color:var(--cerulean);border-radius:50%;margin:0 auto 18px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (max-width:980px){
+  .about-grid,.scan-grid,.next{grid-template-columns:1fr}
+  .stats .wrap,.facts{grid-template-columns:repeat(2,1fr)}
+  .types{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr;row-gap:36px}
+  .step::after{display:none}
+  nav ul li:not(:last-child){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .strand.build span{animation:none;opacity:1}
+  .spinner{animation-duration:2s}
+}
+@media print{
+  nav,.hero,.stats,#about,#how,#scan,#history,footer,.result-actions{display:none!important}
+  body{background:#fff}
+  section{padding:24px 0}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="ThalScan home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M9 3c0 8 14 8 14 13S9 24 9 29M23 3c0 8-14 8-14 13s14 8 14 13" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round"/><path d="M11 9h10M10 16h12M11 23h10" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/></svg>
+      ThalScan
+    </a>
+    <ul>
+      <li><a href="#about">About thalassemia</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#history">Recent scans</a></li>
+      <li><a class="cta" href="#scan">Scan a sequence</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Screen an HBB gene sequence for a thalassemia mutation.</h1>
+    <p class="lead">ThalScan reads a 174 base pair stretch of the beta-globin gene, checks the base at position 97 against the reference, and tells you whether it matches or is flagged.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#scan">Scan a sequence</a>
+      <a class="btn btn-ghost" href="#about">Learn about thalassemia</a>
+    </div>
+
+    <div class="strand-card">
+      <div class="strand-head">
+        <p>The 174 bp HBB region ThalScan reads. Switch the base at position 97 to see what the scan looks for.</p>
+        <div class="toggle" role="group" aria-label="Base at position 97">
+          <button type="button" id="tgN" aria-pressed="true">Reference (G)</button>
+          <button type="button" id="tgM" aria-pressed="false">Variant (C)</button>
+        </div>
+      </div>
+      <div class="strand build" id="heroStrand" aria-label="HBB reference sequence, 174 bases"></div>
+      <p class="strand-caption" id="heroCaption"></p>
+    </div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="stat"><div class="num" data-count="1.5" data-dec="1" data-suffix="%">1.5%</div><p>of people worldwide carry a beta-thalassemia gene, roughly 80 to 90 million people.</p></div>
+    <div class="stat"><div class="num" data-count="5" data-suffix="–8%" >5–8%</div><p>estimated carrier rate in Pakistan, one of the highest in South Asia.</p></div>
+    <div class="stat"><div class="num">5,000+</div><p>children estimated to be born with beta-thalassemia major in Pakistan every year.</p></div>
+    <div class="stat"><div class="num" data-count="174" data-suffix=" bp">174 bp</div><p>of the HBB gene (NG_000007.3, 70595–70768) are read by every ThalScan check.</p></div>
+  </div>
+  <div class="wrap"><p class="footnote">Prevalence figures are approximate and drawn from published estimates (WHO, Thalassaemia International Federation). Confirm against current sources before citing.</p></div>
+</div>
+
+<section id="about">
+  <div class="wrap">
+    <h2>What thalassemia does to the body</h2>
+    <p class="lead">Thalassemia is an inherited blood disorder. Changes in the genes that build hemoglobin, the protein that carries oxygen in red blood cells, mean the body makes too little of it or makes it poorly.</p>
+
+    <div class="about-grid">
+      <div>
+        <p>Without enough working hemoglobin, red blood cells are fragile and short-lived. The result is anemia, fatigue, pale skin, and in severe forms, slowed growth, bone changes, and an enlarged spleen.</p>
+        <p>Beta-thalassemia comes from changes in the <b>HBB</b> gene on chromosome 11. It is inherited in an autosomal recessive pattern: a child is affected when they receive a changed copy from both parents. A person with one changed copy is a carrier, usually without symptoms, and often does not know it.</p>
+        <p>Severe forms need lifelong regular blood transfusions and treatment to remove excess iron. Carrier screening before pregnancy is the most effective way to prevent new cases.</p>
+      </div>
+      <div class="punnett">
+        <h3>When both parents are carriers</h3>
+        <p class="sub">Each pregnancy has the same odds, whatever happened before.</p>
+        <div class="pgrid">
+          <div class="h"></div><div class="h">Carrier parent</div><div class="h">Carrier parent</div>
+          <div class="h">Carrier parent</div><div class="normal"><strong>25%</strong>Unaffected, not a carrier</div><div class="carrier"><strong>50%</strong>Carrier</div>
+          <div class="h">Carrier parent</div><div class="carrier"><strong>(included in 50%)</strong>Carrier</div><div class="affected"><strong>25%</strong>Affected</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="types">
+      <div class="type"><h3>Carrier (trait)</h3><p>One changed HBB copy. Usually mild or no anemia. Passes the gene to children. Often found by chance on a blood test.</p></div>
+      <div class="type"><h3>Intermedia</h3><p>Two changed copies with some hemoglobin still produced. Moderate anemia, with transfusions needed during illness or pregnancy.</p></div>
+      <div class="type"><h3>Major</h3><p>Little or no beta-globin produced. Severe anemia from infancy that requires regular transfusions and iron-chelation therapy.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>What ThalScan does with your sequence</h2>
+    <p class="lead">ThalScan is a focused screening tool. It does one thing and shows its work.</p>
+    <div class="steps">
+      <div class="step"><h3>Enter</h3><p>Paste a DNA sequence, FASTA headers included, or load a stored patient sample.</p></div>
+      <div class="step"><h3>Validate</h3><p>Only <code>A C G T</code> are accepted, and the sequence must be exactly 174 bp.</p></div>
+      <div class="step"><h3>Compare</h3><p>The base at position 97 is checked against the HBB reference. <code>G</code> is normal, <code>C</code> is flagged.</p></div>
+      <div class="step"><h3>Record</h3><p>The result is saved to the MySQL scan history with sample code and timestamp.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="scan">
+  <div class="wrap">
+    <h2>Scan a sequence</h2>
+    <p class="lead">Load a stored sample or paste your own 174 bp HBB sequence. Nothing leaves your own server.</p>
+
+    <form method="post" action="/" id="scanForm" class="scan-grid" autocomplete="off">
+      <div class="panel">
+        <div class="row">
+          <div>
+            <label for="patient_id">Stored patient sample</label>
+            <select name="patient_id" id="patient_id">
+              <option value="" data-bg="">None, I will paste a sequence</option>
+              {% for p in patients %}
+              <option value="{{ p.patient_id }}" data-bg="{{ p.blood_group or '' }}" {% if selected_patient_id == p.patient_id|string %}selected{% endif %}>{{ p.sample_code }}{% if p.blood_group %} ({{ p.blood_group }}){% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="blood_group">Blood group</label>
+            <select name="blood_group" id="blood_group">
+              <option value="">Not recorded</option>
+              {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}<option value="{{ bg }}">{{ bg }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <label for="dna_sequence">DNA sequence</label>
+        <textarea name="dna_sequence" id="dna_sequence" spellcheck="false" placeholder="Paste 174 bp here, or load a patient sample above.">{{ selected_seq }}</textarea>
+
+        <div class="tools">
+          <span style="font-size:14px;color:var(--muted)">Try an example:</span>
+          <button type="button" class="chip" data-sample="N">Reference sequence</button>
+          <button type="button" class="chip" data-sample="M">Variant sequence</button>
+          <button type="button" class="chip plain" id="clearBtn">Clear</button>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" name="action" value="load_patient" class="btn btn-load" id="loadBtn">Load selected patient</button>
+          <button type="submit" name="action" value="run_scan" class="btn btn-primary" id="runBtn">Run scan</button>
+        </div>
+      </div>
+
+      <aside class="panel live" aria-live="polite">
+        <h3>Checks before you scan</h3>
+        <div class="check" id="cLen"><span class="dot">·</span><div>Length<small id="tLen">Waiting for a sequence</small></div></div>
+        <div class="check" id="cChr"><span class="dot">·</span><div>Characters<small id="tChr">Only A, C, G and T are allowed</small></div></div>
+        <div class="check" id="cPos"><span class="dot">·</span><div>Base at position 97<small id="tPos">Shown once the sequence is complete</small></div></div>
+        <p class="note">These checks run in your browser as you type. The server repeats them before anything is saved.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+
+{% if report %}
+<section class="results" id="results">
+  <div class="wrap">
+  {% if report.error %}
+    <div class="error-box">
+      <h2>The scan could not run</h2>
+      <p>{{ report.error }}</p>
+      <div class="result-actions"><a class="btn btn-blue" href="#scan">Fix the sequence</a></div>
+    </div>
+  {% else %}
+    <div class="verdict {{ 'mut' if report.is_mutated else 'ok' }}">
+      <div class="badge" aria-hidden="true">
+        {% if report.is_mutated %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v5M12 18v.5"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        {% endif %}
+      </div>
+      <div>
+        <h2>{{ report.status }}</h2>
+        <p>{% if report.is_mutated %}The base at position 97 is <b>C</b>, which differs from the reference <b>G</b>. This sample is flagged for follow-up testing.{% else %}The base at position 97 is <b>G</b>, which matches the reference. No mutation was detected at this position.{% endif %}</p>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><span>Sample</span><b>{{ report.sample_code }}</b></div>
+      <div class="fact"><span>Gene and reference</span><b>{{ report.gene_info }}</b></div>
+      <div class="fact"><span>Position checked</span><b>{{ report.target_position }} of 174</b></div>
+      <div class="fact"><span>Base detected</span><b class="mono">{{ report.detected_nucleotide }}</b></div>
+    </div>
+
+    <div class="compare">
+      <h3>Your sequence against the reference</h3>
+      <p class="sub">{{ report.details }} Scan ID {{ report.scan_id }}.</p>
+      <div class="strand" id="resStrand" data-seq="{{ report.clean_seq }}" data-mut="{{ 1 if report.is_mutated else 0 }}"></div>
+      <div class="legend">
+        <span><i style="background:{{ '#BE123C' if report.is_mutated else '#15803D' }}"></i>Position 97 (the base ThalScan judges)</span>
+        <span><i style="background:#0C4A6E"></i>Other positions that differ from the reference</span>
+      </div>
+      <p class="sub" id="diffNote" style="margin:14px 0 0"></p>
+    </div>
+
+    <div class="next">
+      <div class="panel">
+        <h3>What this result means</h3>
+        {% if report.is_mutated %}
+        <p>The variant at position 97 means this sample should be treated as <b>screen-positive</b>. It is a flag, not a diagnosis. Confirmation needs laboratory testing.</p>
+        {% else %}
+        <p>The base at position 97 is normal. This does <b>not</b> rule out thalassemia: HBB has many different mutations, and ThalScan checks only one position.</p>
+        {% endif %}
+      </div>
+      <div class="panel">
+        <h3>Suggested next steps</h3>
+        <ul>
+          {% if report.is_mutated %}
+          <li>Confirm with Sanger sequencing in an accredited lab.</li>
+          <li>Ask for a CBC and hemoglobin electrophoresis or HPLC.</li>
+          <li>Speak to a hematologist or genetic counsellor, and consider testing family members.</li>
+          {% else %}
+          <li>If anemia or a family history is present, ask for a CBC and hemoglobin HPLC.</li>
+          <li>Consider full HBB sequencing if clinical signs persist.</li>
+          <li>Keep the scan ID for your records.</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <a class="btn btn-blue" href="#scan">Scan another sequence</a>
+      <button type="button" class="btn btn-line" onclick="window.print()">Print this report</button>
+    </div>
+  {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section id="history">
+  <div class="wrap">
+    <h2>Recent scans</h2>
+    <p class="lead">The ten most recent results saved in the database.</p>
+    <div class="table-wrap">
+      {% if recent_logs %}
+      <table>
+        <thead><tr><th>Scan</th><th>Sample</th><th>Blood group</th><th>Gene</th><th>Position</th><th>Base</th><th>Status</th><th>Date and time</th></tr></thead>
+        <tbody>
+        {% for r in recent_logs %}
+          <tr>
+            <td class="mono">#{{ r.scan_id }}</td>
+            <td>{{ r.sample_code }}</td>
+            <td>{{ r.blood_group or '–' }}</td>
+            <td>{{ r.gene_symbol }} <span style="color:var(--muted);font-size:13px">{{ r.accession_version }}</span></td>
+            <td class="mono">{{ r.target_position }}</td>
+            <td class="mono">{{ r.detected_nucleotide }}</td>
+            <td><span class="pill {{ 'mut' if r.detected_nucleotide == 'C' else 'ok' }}">{{ r.status }}</span></td>
+            <td>{{ r.test_day }}, {{ r.test_date }} {{ r.test_time }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">No scans yet. Run your first scan above and it will appear here.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b>ThalScan</b><p style="margin-top:8px">A bioinformatics screening project for the HBB gene. Python, Flask and MySQL.</p></div>
+    <p><b>Important:</b> ThalScan checks a single position and is for education and screening only. It is not a medical diagnosis. Blood groups in the demo database are fictional values.</p>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" role="status"><div><div class="spinner"></div><p>Scanning sequence…</p></div></div>
+
+<script>
+const REF = "ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGTTGGTATCAAGGTTACAAGACAGGTTTAAGGAGACCAATAGAAACTGGGCATGTGGAGACAGAGAAGACTCTTGGGTTTCT";
+const MUT = REF.slice(0,96) + "C" + REF.slice(97);
+const LEN = 174, IDX = 96;
+
+function buildStrand(el, seq, opts){
+  opts = opts || {};
+  el.innerHTML = "";
+  for (let i = 0; i < seq.length; i++){
+    const s = document.createElement("span");
+    s.textContent = seq[i];
+    s.style.setProperty("--i", i);
+    if (i === IDX){ s.className = "hot" + (seq[i] === "C" ? " mut" : ""); s.title = "Position 97"; }
+    else if (opts.diff && seq[i] !== REF[i]) { s.className = "diff"; s.title = "Position " + (i+1) + " (reference " + REF[i] + ")"; }
+    el.appendChild(s);
+  }
+}
+
+/* Hero strand */
+const hero = document.getElementById("heroStrand");
+const cap = document.getElementById("heroCaption");
+buildStrand(hero, REF);
+function setHero(mut){
+  const cell = hero.children[IDX];
+  cell.textContent = mut ? "C" : "G";
+  cell.classList.toggle("mut", mut);
+  document.getElementById("tgN").setAttribute("aria-pressed", !mut);
+  document.getElementById("tgM").setAttribute("aria-pressed", mut);
+  cap.innerHTML = mut
+    ? "Position 97 reads <b>C</b>. This differs from the reference, so ThalScan reports <b>Mutation detected</b>."
+    : "Position 97 reads <b>G</b>. This matches the reference, so ThalScan reports <b>Normal/No mutation</b>.";
+}
+document.getElementById("tgN").onclick = () => setHero(false);
+document.getElementById("tgM").onclick = () => setHero(true);
+setHero(false);
+setTimeout(() => hero.classList.remove("build"), 2200);
+
+/* Stats count-up */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target, end = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), suf = el.dataset.suffix || "";
+    const t0 = performance.now(), dur = 1100;
+    (function tick(t){
+      const p = Math.min((t - t0) / dur, 1), v = end * (1 - Math.pow(1 - p, 3));
+      el.textContent = v.toFixed(dec) + suf;
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+    io.unobserve(el);
+  });
+}, {threshold: .6});
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  document.querySelectorAll("[data-count]").forEach(el => io.observe(el));
+
+/* Scan form */
+const ta = document.getElementById("dna_sequence");
+const sel = document.getElementById("patient_id");
+const bg = document.getElementById("blood_group");
+
+function clean(raw){
+  return raw.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith(">")).join("").replace(/\s+/g,"").toUpperCase();
+}
+function setCheck(id, state, text, tid){
+  const c = document.getElementById(id);
+  c.className = "check " + state;
+  c.querySelector(".dot").textContent = state === "ok" ? "✓" : state === "bad" ? "!" : "·";
+  document.getElementById(tid).textContent = text;
+}
+function live(){
+  const s = clean(ta.value), bad = [...new Set(s.replace(/[ACGT]/g,""))];
+  if (!s){
+    setCheck("cLen","","Waiting for a sequence","tLen");
+    setCheck("cChr","","Only A, C, G and T are allowed","tChr");
+    setCheck("cPos","","Shown once the sequence is complete","tPos"); return;
+  }
+  setCheck("cLen", s.length === LEN ? "ok" : "bad", s.length + " of " + LEN + " bp" + (s.length === LEN ? "" : s.length < LEN ? " (" + (LEN - s.length) + " short)" : " (" + (s.length - LEN) + " too long)"), "tLen");
+  setCheck("cChr", bad.length ? "bad" : "ok", bad.length ? "Invalid: " + bad.join(", ") : "All characters valid", "tChr");
+  if (s.length === LEN && !bad.length){
+    const b = s[IDX];
+    setCheck("cPos", b === "G" ? "ok" : "bad", b === "G" ? "G, matches the reference" : b === "C" ? "C, will be flagged as a mutation" : "Unexpected base " + b, "tPos");
+  } else setCheck("cPos","","Shown once the sequence is complete","tPos");
+}
+ta.addEventListener("input", live);
+document.querySelectorAll("[data-sample]").forEach(b => b.onclick = () => { ta.value = b.dataset.sample === "M" ? MUT : REF; sel.value = ""; live(); });
+document.getElementById("clearBtn").onclick = () => { ta.value = ""; sel.value = ""; bg.value = ""; live(); ta.focus(); };
+sel.addEventListener("change", () => { const o = sel.selectedOptions[0]; bg.value = o ? o.dataset.bg : ""; });
+(function(){ const o = sel.selectedOptions[0]; if (o && o.dataset.bg) bg.value = o.dataset.bg; })();
+live();
+
+document.getElementById("scanForm").addEventListener("submit", e => {
+  const a = e.submitter && e.submitter.value;
+  if (a === "load_patient" && !sel.value){ e.preventDefault(); sel.focus(); sel.style.borderColor = "#BE123C"; return; }
+  if (a === "run_scan" && !clean(ta.value)){ e.preventDefault(); ta.focus(); ta.style.borderColor = "#BE123C"; return; }
+  document.getElementById("overlay").classList.add("on");
+});
+
+/* Result strand */
+const rs = document.getElementById("resStrand");
+if (rs){
+  const seq = rs.dataset.seq;
+  buildStrand(rs, seq, {diff: true});
+  let n = 0; for (let i = 0; i < seq.length; i++) if (i !== IDX && seq[i] !== REF[i]) n++;
+  document.getElementById("diffNote").textContent = n
+    ? n + " other position" + (n > 1 ? "s differ" : " differs") + " from the reference. ThalScan judges position 97 only, so these do not change the result."
+    : "No other positions differ from the reference.";
+  document.getElementById("results").scrollIntoView();
+}
+{% if selected_seq and not report %}
+document.getElementById("scan").scrollIntoView();
+{% endif %}
+window.addEventListener("pageshow", () => document.getElementById("overlay").classList.remove("on"));
+</script>
+</body>
+</html>
